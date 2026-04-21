@@ -49,7 +49,15 @@ function assignRanksAndTiers(scoredData) {
 
   const tieredZero = zeroItems.map(item => ({ ...item, tier: 'TIER_4' }));
 
-  return [...tieredEligible, ...tieredZero];
+  // Apply Manual Overrides
+  const finalResults = [...tieredEligible, ...tieredZero].map(item => {
+    if (item.db && item.db.manualOverride && item.db.manualOverride.tier) {
+      return { ...item, tier: item.db.manualOverride.tier };
+    }
+    return item;
+  });
+
+  return finalResults;
 }
 
 module.exports = { assignRanksAndTiers };

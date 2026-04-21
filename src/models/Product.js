@@ -93,6 +93,17 @@ const productSchema = new mongoose.Schema(
       boosted: { type: Boolean, default: false },
       visibility: { type: String, default: 'normal' }, // normal, reduced
       lastSyncedAt: Date,
+    },
+
+    // Manual Overrides
+    manualOverride: {
+      tier: { 
+        type: String, 
+        enum: ['TIER_1', 'TIER_2', 'TIER_3', 'TIER_4', 'UNRANKED', null],
+        default: null 
+      },
+      reason: { type: String },
+      updatedAt: { type: Date }
     }
   },
   {
@@ -111,5 +122,9 @@ productSchema.virtual('isNewArrival').get(function() {
 
 // V2: Add compound index for fast queries sorting by score ordered within tiers
 productSchema.index({ latestTier: 1, latestScore: -1 });
+
+// SEARCH INDEX: Support fast filtering by SKU or Name
+productSchema.index({ sku: 1 });
+productSchema.index({ name: 'text' });
 
 module.exports = mongoose.model('Product', productSchema);

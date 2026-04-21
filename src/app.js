@@ -8,6 +8,7 @@ const rateLimit = require('express-rate-limit');
 const rankingRoutes = require('./routes/rankingRoutes');
 const decisionsRoutes = require('./routes/decisionsRoutes');
 const healthRoutes  = require('./routes/healthRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const errorHandler  = require('./middleware/errorHandler');
 const logger        = require('./utils/logger');
 
@@ -55,6 +56,7 @@ function createApp() {
   app.use('/health',       healthRoutes);
   app.use('/api/ranking',  rankingRoutes);
   app.use('/api/decisions', decisionsRoutes);
+  app.use('/api/admin', adminRoutes);
 
   // ── 404 handler ─────────────────────────────────────────────
   app.use((_req, res) => {

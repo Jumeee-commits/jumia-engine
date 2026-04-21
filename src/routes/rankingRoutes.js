@@ -44,13 +44,14 @@ router.get('/latest', async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 50;
     const tier = req.query.tier ? req.query.tier.toUpperCase() : 'ALL';
+    const search = req.query.search || '';
     
     // V2: Check Redis Cache First
-    const cacheKey = `jumia:rankings:latest:${tier}:p${page}:l${limit}`;
+    const cacheKey = `jumia:rankings:latest:${tier}:s:${search}:p${page}:l${limit}`;
     const cacheClient = getRedisCacheClient();
     
     const cachedData = await cacheClient.get(cacheKey);
-    if (cachedData) {
+    if (cachedData && !search) { // Only cache non-search queries for now to avoid cache pollution
       return res.json({
         success: true,
         cached: true,
@@ -63,6 +64,13 @@ router.get('/latest', async (req, res, next) => {
     
     if (tier !== 'ALL') {
         filter.latestTier = tier;
+    }
+
+    if (search) {
+      filter.$or = [
+        { sku: { $regex: search, $options: 'i' } },
+        { name: { $regex: search, $options: 'i' } }
+      ];
     }
 
     const [products, total] = await Promise.all([
